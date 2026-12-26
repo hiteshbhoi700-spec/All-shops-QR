@@ -1,8 +1,10 @@
-const CONFIG = {
-  name: "Hitesh Bhoi",
-  tagline: "Mujhse yahan connect karein",
-  instagram: "hitesh_bhoi_384",
-  whatsapp: "919977404337",
-  upi: "99774043370@ybl",
-  googleReview: ""
-};
+{
+  "name": "hitesh bhoi ",
+  "tagline": "Humse yahan connect karein",
+  "instagram": "https://instagram.com/yourshop",
+  "whatsapp": "https://wa.me/919999999999",
+  "upiId": "hiteshbhoi@ybl",
+    " Google review ": "dhjgbmk//Google review.com
+  "stampUrl": "./stamp-card.html?shop=sumit",
+  "theme": "maroon-gold"
+}

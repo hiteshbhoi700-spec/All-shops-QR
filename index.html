@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Links</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#14161a;--muted:#6b7280}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--card:#1a1d24;--text:#f3f4f6;--muted:#9ca3af}}
+:root[data-theme="dark"]{--bg:#0f1115;--card:#1a1d24;--text:#f3f4f6;--muted:#9ca3af}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.wrap{width:100%;max-width:420px;padding:calc(48px + env(safe-area-inset-top,0px)) 20px calc(48px + env(safe-area-inset-bottom,0px));text-align:center}
+.avatar{width:88px;height:88px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px;font-weight:700}
+h1{margin:0 0 6px;font-size:22px}
+p{margin:0 0 28px;color:var(--muted);font-size:15px}
+a.btn{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:14px;border-radius:16px;background:var(--card);color:var(--text);text-decoration:none;font-weight:600;font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.12);text-align:left}
+a.btn:active{transform:scale(.98)}
+.ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex:none}
+.ig{background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af)}
+.wa{background:#25d366}
+.gr{background:#4285f4}
+.up{background:#5f259f}
+button.cp{width:100%;margin:-6px 0 14px;padding:11px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
+small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="avatar" id="av"></div>
+  <h1 id="nm"></h1>
+  <p id="tg"></p>
+
+  <a class="btn" id="ig" target="_blank" rel="noopener noreferrer" hidden>
+    <span class="ic ig">📷</span><span>Instagram<small>Follow karein</small></span>
+  </a>
+
+  <a class="btn" id="wa" target="_blank" rel="noopener noreferrer" hidden>
+    <span class="ic wa">💬</span><span>WhatsApp<small>Message bhejein</small></span>
+  </a>
+
+  <a class="btn" id="up" hidden>
+    <span class="ic up">₹</span><span>Pay via UPI<small>GPay, PhonePe, Paytm</small></span>
+  </a>
+  <button class="cp" id="cp" type="button" hidden></button>
+
+  <a class="btn" id="gr" target="_blank" rel="noopener noreferrer" hidden>
+    <span class="ic gr">⭐</span><span>Google Review<small>Review likhein</small></span>
+  </a>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const C = (typeof CONFIG !== "undefined") ? CONFIG : {};
+const name = (C.name || "").trim();
+
+document.title = name || "Links";
+$("nm").textContent = name;
+$("tg").textContent = C.tagline || "";
+$("av").textContent = name ? name.charAt(0).toUpperCase() : "";
+
+const ig = (C.instagram || "").trim().replace(/^@/, "");
+if (ig) { $("ig").href = "https://www.instagram.com/" + encodeURIComponent(ig); $("ig").hidden = false; }
+
+const wa = (C.whatsapp || "").replace(/\D/g, "");
+if (wa) { $("wa").href = "https://wa.me/" + wa; $("wa").hidden = false; }
+
+const upiText = (C.upi || "").trim();
+const cpBtn = $("cp");
+if (upiText) {
+  $("up").href = "upi://pay?pa=" + encodeURIComponent(upiText) + "&pn=" + encodeURIComponent(name) + "&cu=INR";
+  $("up").hidden = false;
+  cpBtn.textContent = "UPI ID copy karein: " + upiText;
+  cpBtn.hidden = false;
+}
+
+const gr = (C.googleReview || "").trim();
+if (/^https:\/\/.+/.test(gr)) { $("gr").href = gr; $("gr").hidden = false; }
+
+const defaultLabel = cpBtn.textContent;
+let resetTimer;
+function showMsg(msg, ms) {
+  cpBtn.textContent = msg;
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(() => { cpBtn.textContent = defaultLabel; }, ms);
+}
+cpBtn.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(upiText);
+    showMsg("Copy ho gaya ✓", 2000);
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = upiText;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, upiText.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    if (ok) showMsg("Copy ho gaya ✓", 2000);
+    else showMsg("Copy nahi hua, ID khud copy karein", 2500);
+  }
+});
+</script>
+</body>
+</html>
